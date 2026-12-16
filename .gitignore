@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/servicedesk.db
+eval/runtime.db
+.pytest_cache/

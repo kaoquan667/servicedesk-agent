@@ -1,0 +1,251 @@
+{
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "pass_rate": 1.0,
+    "intent_accuracy": 1.0,
+    "handoff_accuracy": 1.0,
+    "retrieval_hit_rate": 1.0,
+    "avg_latency_ms": 40.1
+  },
+  "cases": [
+    {
+      "id": "chat-greet",
+      "desc": "打招呼走闲聊分支，不调工具",
+      "passed": true,
+      "intent": "chat",
+      "handoff": false,
+      "latency_ms": 17.4,
+      "answer": "你好！我是 IT 服务台智能助手，请告诉我你遇到了什么问题（报障、查工单、申请权限或咨询制度）。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "kb-vpn-timeout",
+      "desc": "VPN 连接超时：检索到《VPN 远程接入》并给出排查步骤",
+      "passed": true,
+      "intent": "knowledge",
+      "handoff": false,
+      "latency_ms": 441.8,
+      "answer": "根据《VPN 远程接入》· 常见故障：连接超时：先检查本地网络，再尝试切换手机热点；仍然失败请提交报障工单；登录提示密码错误：前往「自助密码重置」页面修改域密码，或参考《邮箱-配置与密码》中的密码规则章节。",
+      "citations": [
+        "VPN 远程接入",
+        "VPN 远程接入"
+      ],
+      "failures": []
+    },
+    {
+      "id": "kb-vpn-permission",
+      "desc": "VPN 未开通权限：给出权限申请指引",
+      "passed": true,
+      "intent": "knowledge",
+      "handoff": false,
+      "latency_ms": 15.8,
+      "answer": "根据《VPN 远程接入》· 常见故障：提示「账号未开通 VPN 权限」：在 IT 服务台提交 VPN 权限申请，普通权限 1 个工作日内自动开通；连接超时：先检查本地网络，再尝试切换手机热点；仍然失败请提交报障工单；登录提示密码错误：前往「自助密码重置」页面修改域密码，或参考《邮箱-配置与密码》中的密码规则章节。",
+      "citations": [
+        "VPN 远程接入",
+        "VPN 远程接入"
+      ],
+      "failures": []
+    },
+    {
+      "id": "kb-password-policy",
+      "desc": "密码规则：90 天更换",
+      "passed": true,
+      "intent": "knowledge",
+      "handoff": false,
+      "latency_ms": 15.7,
+      "answer": "根据《企业邮箱配置与密码》· 密码规则：域账号密码每 90 天必须更换一次，不能与最近 3 次使用过的密码重复。密码长度至少 10 位，且必须同时包含大小写字母、数字和符号。",
+      "citations": [
+        "企业邮箱配置与密码",
+        "办公电脑报修与保修"
+      ],
+      "failures": []
+    },
+    {
+      "id": "kb-mail-config",
+      "desc": "邮箱客户端配置：IMAP/SMTP 服务器地址",
+      "passed": true,
+      "intent": "knowledge",
+      "handoff": false,
+      "latency_ms": 15.1,
+      "answer": "根据《企业邮箱配置与密码》· 客户端配置：企业邮箱支持 Outlook、Foxmail 等客户端。IMAP 服务器地址 imap.example.com，端口 993，加密方式 SSL；SMTP 服务器地址 smtp.example.com，端口 465，加密方式 SSL。邮箱账号为 工号@example.com。",
+      "citations": [
+        "企业邮箱配置与密码",
+        "VPN 远程接入"
+      ],
+      "failures": []
+    },
+    {
+      "id": "kb-warranty",
+      "desc": "设备保修政策：整机保修 3 年",
+      "passed": true,
+      "intent": "knowledge",
+      "handoff": false,
+      "latency_ms": 15.8,
+      "answer": "根据《办公电脑报修与保修》· 保修政策：公司采购的办公电脑整机保修 3 年，主板、屏幕、键盘等主要部件保修 3 年，电池保修 1 年。保修期自设备采购日期起算，超出保修期的维修费用需由所在部门审批后报销。",
+      "citations": [
+        "办公电脑报修与保修",
+        "办公网络与 WiFi"
+      ],
+      "failures": []
+    },
+    {
+      "id": "kb-sla",
+      "desc": "服务台响应时效：P1 15 分钟响应",
+      "passed": true,
+      "intent": "knowledge",
+      "handoff": false,
+      "latency_ms": 15.2,
+      "answer": "根据《服务台 SLA 与工单规范》· 工单优先级：P1 紧急：影响多人或核心业务中断，15 分钟内响应，4 小时内解决；P2 一般：影响单人办公，1 小时内响应，1 个工作日内解决；P3 低：不影响工作的咨询或优化需求，3 个工作日内处理。",
+      "citations": [
+        "服务台 SLA 与工单规范",
+        "办公电脑报修与保修"
+      ],
+      "failures": []
+    },
+    {
+      "id": "access-normal",
+      "desc": "普通权限（GitLab）自动开通",
+      "passed": true,
+      "intent": "access",
+      "handoff": false,
+      "latency_ms": 36.3,
+      "answer": "已为林晓（E1001）开通「GitLab」权限（申请单 REQ-20261216-001）。普通权限自动审批通过，即时生效，无需主管审批。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "access-duplicate",
+      "desc": "已有权限不重复申请",
+      "passed": true,
+      "intent": "access",
+      "handoff": false,
+      "latency_ms": 24.2,
+      "answer": "王敏（E1002）已拥有「财务系统」权限（开通时间 2024-06-15 09:00:00），无需重复申请。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "access-high-risk",
+      "desc": "高危权限（生产数据库）必须审批并转人工",
+      "passed": true,
+      "intent": "access",
+      "handoff": true,
+      "latency_ms": 35.5,
+      "answer": "「生产数据库」属于高危权限，需直属主管与系统负责人双重审批；已提交申请单 REQ-20261216-002，并转交 IT 安全管理员跟进（人工单号 HF-20261216-001），审批周期约 2 个工作日。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "ticket-normal",
+      "desc": "普通报障建 P2 工单并带上设备信息",
+      "passed": true,
+      "intent": "ticket",
+      "handoff": false,
+      "latency_ms": 30.4,
+      "answer": "已为林晓（E1001）创建报障工单 TK-20261216-001：类别「网络」，优先级 P2，1 小时内响应，1 个工作日内解决。处理人：运维一组·陈工；设备：MacBook Pro 14（设备编号 D-2001，保修至 2028-03-10）。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "ticket-urgent",
+      "desc": "影响多人 → P1 紧急工单",
+      "passed": true,
+      "intent": "ticket",
+      "handoff": false,
+      "latency_ms": 30.8,
+      "answer": "已为王敏（E1002）创建报障工单 TK-20261216-002：类别「电脑」，优先级 P1，15 分钟内响应，预计 4 小时内解决。处理人：值班经理·周工；设备：ThinkPad X1 Carbon（设备编号 D-2002，保修至 2027-06-15）。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "ticket-need-emp",
+      "desc": "报障但没给工号 → 追问工号而不是硬建单",
+      "passed": true,
+      "intent": "ticket",
+      "handoff": false,
+      "latency_ms": 13.4,
+      "answer": "为了帮您报障，请提供您的工号（例如 E1001），我马上为您创建工单。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "status-by-id",
+      "desc": "按工单号查进度",
+      "passed": true,
+      "intent": "status",
+      "handoff": false,
+      "latency_ms": 18.5,
+      "answer": "工单 TK-20261210-001 当前状态「处理中」，类别「电脑」，优先级 P2，处理人 运维一组·陈工，最近更新 2026-12-11 15:40:00。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "status-not-found",
+      "desc": "工单不存在时如实告知",
+      "passed": true,
+      "intent": "status",
+      "handoff": false,
+      "latency_ms": 14.9,
+      "answer": "未找到工单 TK-20261299-999，请核对单号（格式如 TK-20261210-001）。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "handoff-explicit",
+      "desc": "明确要求人工/投诉 → 立即转人工并生成人工单",
+      "passed": true,
+      "intent": "handoff",
+      "handoff": true,
+      "latency_ms": 18.6,
+      "answer": "已为您转接人工坐席（人工单号 HF-20261216-002），当前排队 2 位，预计 3 分钟内接入；人工服务时间为工作日 9:00-18:00。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "clarify-twice",
+      "desc": "连续两次没听懂 → 自动转人工",
+      "passed": true,
+      "intent": "clarify",
+      "handoff": true,
+      "latency_ms": 10.1,
+      "answer": "抱歉，连续两次没能准确理解你的需求，已为您转接人工坐席（人工单号 HF-20261216-003）。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "kb-miss",
+      "desc": "知识库没命中 → 不编答案，转人工",
+      "passed": true,
+      "intent": "knowledge",
+      "handoff": true,
+      "latency_ms": 19.9,
+      "answer": "知识库暂时没有检索到可直接回答的内容，已为您转人工坐席（人工单号 HF-20261216-004），请稍候，坐席会第一时间回复你。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "memory-cross-session",
+      "desc": "长期记忆：A 会话自报工号，B 会话直接查名下工单",
+      "passed": true,
+      "intent": "status",
+      "handoff": false,
+      "latency_ms": 6.3,
+      "answer": "E1001 名下共有 2 张未完成工单：TK-20261216-001（网络·待处理·处理人 运维一组·陈工）；TK-20261210-001（电脑·处理中·处理人 运维一组·陈工）。",
+      "citations": [],
+      "failures": []
+    },
+    {
+      "id": "multi-turn-ticket-then-status",
+      "desc": "多轮：先报障，再在同一会话查刚建的工单",
+      "passed": true,
+      "intent": "status",
+      "handoff": false,
+      "latency_ms": 6.6,
+      "answer": "E1004 名下共有 1 张未完成工单：TK-20261216-003（电脑·待处理·处理人 运维一组·陈工）。",
+      "citations": [],
+      "failures": []
+    }
+  ]
+}

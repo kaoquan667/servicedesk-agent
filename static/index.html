@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>智服台 · IT 服务台多智能体</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --panel: #ffffff;
+    --line: #e6e9f2;
+    --text: #1c2333;
+    --muted: #6b7385;
+    --brand: #3857e8;
+    --brand-soft: #eef1ff;
+    --ok: #128a5b;
+    --ok-soft: #e7f6ef;
+    --warn: #b45309;
+    --warn-soft: #fff4e5;
+    --danger: #c23434;
+    --danger-soft: #fdecec;
+    --violet: #6d3fd4;
+    --violet-soft: #f1ebff;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ---------- 顶栏 ---------- */
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 24px;
+    background: rgba(255,255,255,.86);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 5;
+  }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px; flex: none;
+    background: linear-gradient(135deg, #3857e8, #6d8bff);
+    color: #fff; display: grid; place-items: center;
+    font-weight: 700; font-size: 17px; letter-spacing: .5px;
+  }
+  .brand h1 { font-size: 16px; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .top-spacer { flex: 1; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px; font-size: 12px;
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill.eval { background: var(--ok-soft); border-color: #bfe6d3; color: var(--ok); font-weight: 600; }
+  .pill.user { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+  button.ghost {
+    border: 1px solid var(--line); background: #fff; color: var(--text);
+    padding: 6px 12px; border-radius: 9px; font-size: 13px; cursor: pointer;
+    transition: .15s;
+  }
+  button.ghost:hover { border-color: #c8cfe4; background: #fafbff; }
+
+  /* ---------- 主体 ---------- */
+  main {
+    flex: 1; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, .95fr);
+    gap: 18px; padding: 18px 24px 24px; max-width: 1480px; width: 100%; margin: 0 auto;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .chat { display: flex; flex-direction: column; min-height: 640px; height: calc(100vh - 120px); max-height: 900px; }
+  .chat-head {
+    padding: 13px 18px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .chat-head b { font-size: 14px; }
+  .chat-head span { font-size: 12px; color: var(--muted); }
+
+  .messages { flex: 1; overflow-y: auto; padding: 18px 18px 8px; display: flex; flex-direction: column; gap: 14px; }
+  .empty { margin: auto; text-align: center; color: var(--muted); max-width: 420px; }
+  .empty .big { font-size: 30px; margin-bottom: 6px; }
+  .empty h3 { margin: 0 0 6px; color: var(--text); font-size: 15px; }
+  .empty p { margin: 0; font-size: 13px; }
+
+  .msg { display: flex; gap: 10px; max-width: 88%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  }
+  .msg.user .avatar { background: var(--brand); color: #fff; }
+  .msg.bot .avatar { background: var(--brand-soft); color: var(--brand); }
+  .bubble {
+    padding: 10px 13px; border-radius: 12px; font-size: 13.5px; white-space: pre-wrap; word-break: break-word;
+  }
+  .msg.user .bubble { background: var(--brand); color: #fff; border-top-right-radius: 4px; }
+  .msg.bot .bubble { background: #f7f8fc; border: 1px solid var(--line); border-top-left-radius: 4px; }
+  .bubble .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+  }
+  .tag.intent { background: var(--brand-soft); border-color: #d5dcff; color: var(--brand); font-weight: 600; }
+  .tag.handoff { background: var(--warn-soft); border-color: #f3d5ac; color: var(--warn); font-weight: 600; }
+  .tag.cite { background: var(--violet-soft); border-color: #ddcffb; color: var(--violet); }
+
+  .samples { display: flex; flex-wrap: wrap; gap: 7px; padding: 8px 18px 4px; }
+  .chip {
+    font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: #fbfcff; color: #3a4257; transition: .15s;
+  }
+  .chip:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+  form.composer { display: flex; gap: 10px; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+  textarea {
+    flex: 1; resize: none; height: 44px; max-height: 120px;
+    border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px;
+    font: inherit; font-size: 13.5px; outline: none; background: #fbfcff;
+  }
+  textarea:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px rgba(56,87,232,.12); }
+  button.send {
+    border: 0; border-radius: 11px; padding: 0 20px; font-size: 14px; font-weight: 600;
+    background: var(--brand); color: #fff; cursor: pointer; transition: .15s;
+  }
+  button.send:hover { background: #2d49cf; }
+  button.send:disabled { opacity: .5; cursor: default; }
+
+  /* ---------- 右侧面板 ---------- */
+  .side { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: calc(100vh - 100px); padding-right: 2px; }
+  .panel { padding: 14px 16px; }
+  .panel h2 {
+    margin: 0 0 10px; font-size: 12.5px; font-weight: 700; color: var(--muted);
+    letter-spacing: .6px; text-transform: uppercase; display: flex; align-items: center; gap: 7px;
+  }
+  .panel h2 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+
+  .intent-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .intent-badge {
+    font-size: 15px; font-weight: 700; padding: 4px 12px; border-radius: 9px;
+    background: var(--brand-soft); color: var(--brand); border: 1px solid #d5dcff;
+  }
+  .intent-badge.handoff { background: var(--warn-soft); color: var(--warn); border-color: #f3d5ac; }
+  .intent-badge.idle { background: #f1f3f8; color: var(--muted); border-color: var(--line); font-weight: 500; font-size: 13px; }
+  .kv { display: grid; grid-template-columns: 84px 1fr; gap: 6px 10px; font-size: 12.5px; margin-top: 10px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; word-break: break-word; }
+
+  .trace { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .trace li {
+    display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center;
+    font-size: 12.5px; padding: 5px 8px; border-radius: 8px; background: #fafbfe; border: 1px solid #eef0f7;
+  }
+  .trace .ico { text-align: center; }
+  .trace .name { font-weight: 600; }
+  .trace .detail { color: var(--muted); font-weight: 400; margin-left: 4px; font-size: 12px; }
+  .trace .ms { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .trace li.tool { background: #f6f8ff; border-color: #e1e7ff; }
+  .trace li.route { background: #f4fbf7; border-color: #d5efe1; }
+  .trace li.memory { background: #fdf8ff; border-color: #eee0fb; }
+  .trace li.final { background: #f7f8fc; }
+
+  .cite-item { padding: 8px 10px; border: 1px solid #e9e3fb; background: #faf8ff; border-radius: 9px; margin-bottom: 7px; }
+  .cite-item b { font-size: 12.5px; color: var(--violet); }
+  .cite-item div { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .empty-line { font-size: 12.5px; color: var(--muted); padding: 2px 0; }
+
+  .profile-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .profile-grid .tag { font-size: 12px; }
+  .summary-box {
+    font-size: 12px; color: #4a5266; background: #fafbfe; border: 1px dashed var(--line);
+    padding: 8px 10px; border-radius: 9px; margin-top: 6px; word-break: break-word;
+  }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+    .chat { height: auto; min-height: 520px; }
+    .side { max-height: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">智</div>
+    <div class="brand">
+      <h1>智服台 · IT 服务台多智能体</h1>
+      <p>LangGraph 编排 · 意图路由 · 基础 RAG · 短期/长期记忆 · 离线评测</p>
+    </div>
+    <div class="top-spacer"></div>
+    <span class="pill eval" id="evalBadge">评测基线加载中…</span>
+    <span class="pill user" id="userPill" title="用户 ID（长期记忆按它隔离）">user: -</span>
+    <button class="ghost" id="newSessionBtn" title="新开会话，但保留同一 user_id，可验证跨会话长期记忆">新会话</button>
+  </header>
+
+  <main>
+    <!-- 左：对话 -->
+    <section class="card chat">
+      <div class="chat-head">
+        <b>对话</b>
+        <span>session: <code id="sessionLabel">-</code></span>
+      </div>
+      <div class="messages" id="messages">
+        <div class="empty" id="emptyState">
+          <div class="big">🛠️</div>
+          <h3>你好，我是 IT 服务台智能助手</h3>
+          <p>可以报障、查工单、申请权限或咨询 IT 制度。点下方示例试试，右侧会实时展示意图、工具调用轨迹、引用与记忆。</p>
+        </div>
+      </div>
+      <div class="samples" id="samples">
+        <span class="chip">VPN 连接超时怎么办？</span>
+        <span class="chip">公司电脑的保修期是几年？</span>
+        <span class="chip">E1001 的 MacBook 连不上 WiFi 了</span>
+        <span class="chip">E1002 的电脑蓝屏了，整个部门都没法工作了</span>
+        <span class="chip">E1001 申请 GitLab 权限</span>
+        <span class="chip">E1003 申请生产数据库权限</span>
+        <span class="chip">TK-20261210-001 现在什么进度？</span>
+        <span class="chip">我是 E1001</span>
+        <span class="chip">转人工，我要投诉</span>
+      </div>
+      <form class="composer" id="composer">
+        <textarea id="input" placeholder="输入问题，Enter 发送，Shift+Enter 换行"></textarea>
+        <button class="send" id="sendBtn" type="submit">发送</button>
+      </form>
+    </section>
+
+    <!-- 右：解释面板 -->
+    <aside class="side">
+      <section class="card panel">
+        <h2><span class="dot"></span>意图路由</h2>
+        <div class="intent-row">
+          <span class="intent-badge idle" id="intentBadge">等待提问</span>
+          <span class="muted" id="routeSource"></span>
+        </div>
+        <dl class="kv">
+          <dt>槽位</dt><dd id="slotsText">—</dd>
+          <dt>转人工</dt><dd id="handoffText">否</dd>
+          <dt>耗时</dt><dd id="latencyText">—</dd>
+        </dl>
+      </section>
+
+      <section class="card panel">
+        <h2><span class="dot"></span>执行轨迹（本轮）</h2>
+        <ul class="trace" id="traceList">
+          <li><span class="ico">·</span><span class="name">还没有执行记录</span><span class="ms"></span></li>
+        </ul>
+      </section>
+
+      <section class="card panel">
+        <h2><span class="dot"></span>知识引用（RAG）</h2>
+        <div id="citationList"><div class="empty-line">暂无引用。问制度/操作类问题时，回答会带上出处。</div></div>
+      </section>
+
+      <section class="card panel">
+        <h2><span class="dot"></span>记忆系统</h2>
+        <div class="profile-grid" id="profileGrid"><span class="tag">画像：暂无</span></div>
+        <div class="muted">滚动摘要（早期对话压缩）</div>
+        <div class="summary-box" id="summaryBox">暂无摘要</div>
+        <div class="muted" style="margin-top:8px">连续未理解次数：<span id="attemptsText">0</span> / 2（达到 2 次自动转人工）</div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  const INTENT_CN = {
+    ticket: "报障", status: "工单进度", access: "权限申请",
+    knowledge: "知识问答", chat: "闲聊", clarify: "澄清", handoff: "转人工"
+  };
+  const INTENT_ICON = {
+    ticket: "🧰", status: "📋", access: "🔑", knowledge: "📚",
+    chat: "💬", clarify: "❓", handoff: "🙋"
+  };
+  const NODE_CN = {
+    recall: "读取记忆 / 压缩判断", respond: "写回消息", handoff_agent: "转人工"
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get user() {
+      let v = localStorage.getItem("sd_user_id");
+      if (!v) { v = "web-" + Math.random().toString(36).slice(2, 8); localStorage.setItem("sd_user_id", v); }
+      return v;
+    },
+    get session() {
+      let v = localStorage.getItem("sd_session_id");
+      if (!v) { v = "s-" + Math.random().toString(36).slice(2, 10); localStorage.setItem("sd_session_id", v); }
+      return v;
+    },
+    newSession() {
+      const v = "s-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("sd_session_id", v);
+      return v;
+    }
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function refreshHeader() {
+    $("userPill").textContent = "user: " + store.user;
+    $("userPill").title = "用户 ID（长期记忆按它隔离）：" + store.user;
+    $("sessionLabel").textContent = store.session;
+  }
+
+  async function loadReport() {
+    try {
+      const res = await fetch("/api/report");
+      const data = await res.json();
+      const badge = $("evalBadge");
+      if (data.summary) {
+        badge.textContent = `评测基线 ${data.summary.passed}/${data.summary.total} · 通过率 ${Math.round(data.summary.pass_rate * 100)}%`;
+      } else {
+        badge.textContent = "尚未运行评测（python -m eval.run_eval）";
+      }
+    } catch (e) {
+      $("evalBadge").textContent = "评测报告不可用";
+    }
+  }
+
+  function addMessage(role, text, metaHtml) {
+    const empty = $("emptyState");
+    if (empty) empty.remove();
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + role;
+    wrap.innerHTML = `
+      <div class="avatar">${role === "user" ? "我" : "智"}</div>
+      <div class="bubble">${esc(text)}${metaHtml ? `<div class="meta">${metaHtml}</div>` : ""}</div>`;
+    $("messages").appendChild(wrap);
+    $("messages").scrollTop = $("messages").scrollHeight;
+    return wrap;
+  }
+
+  function thinkingBubble() {
+    const wrap = addMessage("bot", "正在经 LangGraph 处理…");
+    return wrap;
+  }
+
+  function renderResult(r) {
+    $("intentBadge").className = "intent-badge" + (r.handoff ? " handoff" : "");
+    $("intentBadge").textContent = `${INTENT_ICON[r.intent] || ""} ${r.intent} · ${INTENT_CN[r.intent] || ""}`;
+    $("routeSource").textContent = r.route_source === "llm" ? "路由来源：大模型（失败自动降级规则）" : "路由来源：离线规则引擎";
+    $("slotsText").textContent = Object.keys(r.slots || {}).length ? JSON.stringify(r.slots) : "—";
+    $("handoffText").textContent = r.handoff ? `是 · ${r.handoff_id}` : "否";
+    $("latencyText").textContent = r.latency_ms + " ms";
+
+    // 执行轨迹
+    const ul = $("traceList");
+    ul.innerHTML = "";
+    (r.trace || []).forEach((e) => {
+      const li = document.createElement("li");
+      let cls = e.kind, ico = "·", name = e.name || e.kind, detail = "", ms = "";
+      if (e.kind === "node") { ico = "⚙️"; name = e.name; detail = NODE_CN[e.name] || ""; ms = (e.ms || 0) + " ms"; }
+      else if (e.kind === "route") { ico = "🧭"; name = "route"; detail = `→ ${e.intent}（${e.source}）`; ms = (e.ms || 0) + " ms"; }
+      else if (e.kind === "tool") { ico = "🔧"; name = e.name; detail = `${e.agent} · ${e.ok ? "成功" : "失败"}`; ms = (e.ms || 0) + " ms"; }
+      else if (e.kind === "memory") { ico = "🧠"; name = "memory"; detail = `压缩历史 ${e.before} → ${e.after} 条`; }
+      else if (e.kind === "guard") { ico = "🛡️"; name = e.name; detail = e.error || "降级"; }
+      else if (e.kind === "final") { ico = "🏁"; name = "final"; detail = `intent=${e.intent}`; ms = (e.ms || 0) + " ms"; }
+      li.className = cls;
+      li.innerHTML = `<span class="ico">${ico}</span>
+        <span><span class="name">${esc(name)}</span><span class="detail">${esc(detail)}</span></span>
+        <span class="ms">${esc(ms)}</span>`;
+      ul.appendChild(li);
+    });
+
+    // 引用
+    const cl = $("citationList");
+    if (r.citations && r.citations.length) {
+      cl.innerHTML = r.citations.map((c) => `
+        <div class="cite-item">
+          <b>《${esc(c.doc)}》· ${esc(c.section)}</b>
+          <div>BM25 score ${c.score} · 查询词覆盖率 ${Math.round(c.coverage * 100)}%</div>
+        </div>`).join("");
+    } else {
+      cl.innerHTML = `<div class="empty-line">本轮没有知识引用（非知识问答，或知识库未命中已转人工）。</div>`;
+    }
+
+    // 记忆
+    const pg = $("profileGrid");
+    const p = r.profile || {};
+    const facts = p.facts || {};
+    const tags = [];
+    if (p.emp_id) tags.push(`<span class="tag">工号 ${esc(p.emp_id)}</span>`);
+    if (facts.name) tags.push(`<span class="tag">${esc(facts.name)}</span>`);
+    if (facts.dept) tags.push(`<span class="tag">${esc(facts.dept)}</span>`);
+    pg.innerHTML = tags.length ? tags.join("") : '<span class="tag">画像：暂无（说一句「我是 E1001」试试）</span>';
+    $("summaryBox").textContent = r.summary || "暂无摘要（对话超过 6 轮后会压缩早期消息）";
+    $("attemptsText").textContent = r.attempts;
+  }
+
+  function bubbleMeta(r) {
+    const bits = [`<span class="tag intent">${INTENT_CN[r.intent] || r.intent}</span>`];
+    if (r.handoff) bits.push(`<span class="tag handoff">已转人工 ${esc(r.handoff_id || "")}</span>`);
+    (r.citations || []).forEach((c) => bits.push(`<span class="tag cite">来源《${esc(c.doc)}》·${esc(c.section)}</span>`));
+    bits.push(`<span class="tag">${r.latency_ms} ms</span>`);
+    return bits.join("");
+  }
+
+  let busy = false;
+  async function send(text) {
+    if (busy || !text.trim()) return;
+    busy = true;
+    $("sendBtn").disabled = true;
+    addMessage("user", text);
+    $("input").value = "";
+    const pending = thinkingBubble();
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, session_id: store.session, user_id: store.user })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const r = await res.json();
+      pending.remove();
+      addMessage("bot", r.answer, bubbleMeta(r));
+      renderResult(r);
+    } catch (err) {
+      pending.remove();
+      addMessage("bot", "请求失败：" + err.message + "（请确认 app.py 正在运行）");
+    } finally {
+      busy = false;
+      $("sendBtn").disabled = false;
+      $("input").focus();
+    }
+  }
+
+  $("composer").addEventListener("submit", (e) => { e.preventDefault(); send($("input").value); });
+  $("input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send($("input").value); }
+  });
+  $("samples").addEventListener("click", (e) => {
+    if (e.target.classList.contains("chip")) send(e.target.textContent);
+  });
+  $("newSessionBtn").addEventListener("click", () => {
+    store.newSession();
+    refreshHeader();
+    $("messages").innerHTML = `
+      <div class="empty" id="emptyState">
+        <div class="big">✨</div>
+        <h3>已开启新会话</h3>
+        <p>对话上下文已清空，但 user_id 没变 —— 现在问「帮我查一下我名下未完成的工单」，看长期记忆是否还记得你的工号。</p>
+      </div>`;
+    $("intentBadge").className = "intent-badge idle";
+    $("intentBadge").textContent = "等待提问";
+    $("traceList").innerHTML = `<li><span class="ico">·</span><span class="name">还没有执行记录</span><span class="ms"></span></li>`;
+    $("citationList").innerHTML = `<div class="empty-line">暂无引用。</div>`;
+    $("summaryBox").textContent = "暂无摘要";
+    $("attemptsText").textContent = "0";
+  });
+
+  refreshHeader();
+  loadReport();
+})();
+</script>
+</body>
+</html>

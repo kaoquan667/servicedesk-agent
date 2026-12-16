@@ -1,0 +1,131 @@
+[
+  {
+    "id": "chat-greet",
+    "desc": "打招呼走闲聊分支，不调工具",
+    "turns": [{"session": "a", "message": "你好"}],
+    "expect": {"intent": "chat", "contains": ["IT 服务台"], "handoff": false}
+  },
+  {
+    "id": "kb-vpn-timeout",
+    "desc": "VPN 连接超时：检索到《VPN 远程接入》并给出排查步骤",
+    "turns": [{"session": "a", "message": "VPN 连接超时怎么办？"}],
+    "expect": {"intent": "knowledge", "doc": "VPN 远程接入", "contains": ["手机热点"], "handoff": false, "tool": "search_kb"}
+  },
+  {
+    "id": "kb-vpn-permission",
+    "desc": "VPN 未开通权限：给出权限申请指引",
+    "turns": [{"session": "a", "message": "VPN 登录提示账号未开通 VPN 权限，应该怎么办？"}],
+    "expect": {"intent": "knowledge", "doc": "VPN 远程接入", "contains": ["权限申请"], "handoff": false}
+  },
+  {
+    "id": "kb-password-policy",
+    "desc": "密码规则：90 天更换",
+    "turns": [{"session": "a", "message": "域账号密码多久需要更换一次？"}],
+    "expect": {"intent": "knowledge", "doc": "企业邮箱配置与密码", "contains": ["90 天"], "handoff": false}
+  },
+  {
+    "id": "kb-mail-config",
+    "desc": "邮箱客户端配置：IMAP/SMTP 服务器地址",
+    "turns": [{"session": "a", "message": "Outlook 的 IMAP 和 SMTP 服务器应该怎么填？"}],
+    "expect": {"intent": "knowledge", "doc": "企业邮箱配置与密码", "contains": ["imap.example.com"], "handoff": false}
+  },
+  {
+    "id": "kb-warranty",
+    "desc": "设备保修政策：整机保修 3 年",
+    "turns": [{"session": "a", "message": "公司电脑的保修期是几年？"}],
+    "expect": {"intent": "knowledge", "doc": "办公电脑报修与保修", "contains": ["3 年"], "handoff": false}
+  },
+  {
+    "id": "kb-sla",
+    "desc": "服务台响应时效：P1 15 分钟响应",
+    "turns": [{"session": "a", "message": "服务台的响应时效是怎么规定的？"}],
+    "expect": {"intent": "knowledge", "doc": "服务台 SLA 与工单规范", "contains": ["15 分钟"], "handoff": false}
+  },
+  {
+    "id": "access-normal",
+    "desc": "普通权限（GitLab）自动开通",
+    "turns": [{"session": "a", "message": "E1001 申请 GitLab 权限"}],
+    "expect": {"intent": "access", "contains": ["GitLab", "自动审批通过"], "handoff": false, "tool": "grant_access"}
+  },
+  {
+    "id": "access-duplicate",
+    "desc": "已有权限不重复申请",
+    "turns": [{"session": "a", "message": "E1002 申请财务系统权限"}],
+    "expect": {"intent": "access", "contains": ["财务系统", "无需重复申请"], "handoff": false, "tool": "check_access"}
+  },
+  {
+    "id": "access-high-risk",
+    "desc": "高危权限（生产数据库）必须审批并转人工",
+    "turns": [{"session": "a", "message": "E1003 申请生产数据库权限"}],
+    "expect": {"intent": "access", "contains": ["生产数据库", "双重审批", "REQ-"], "handoff": true, "tool": "create_access_request"}
+  },
+  {
+    "id": "ticket-normal",
+    "desc": "普通报障建 P2 工单并带上设备信息",
+    "turns": [{"session": "a", "message": "E1001 的 MacBook 连不上 WiFi 了"}],
+    "expect": {"intent": "ticket", "contains": ["TK-2026", "P2", "MacBook Pro 14"], "handoff": false, "tool": "create_ticket"}
+  },
+  {
+    "id": "ticket-urgent",
+    "desc": "影响多人 → P1 紧急工单",
+    "turns": [{"session": "a", "message": "E1002 的电脑蓝屏了，整个部门都没法工作了"}],
+    "expect": {"intent": "ticket", "contains": ["TK-2026", "P1", "15 分钟内响应"], "handoff": false}
+  },
+  {
+    "id": "ticket-need-emp",
+    "desc": "报障但没给工号 → 追问工号而不是硬建单",
+    "turns": [{"session": "a", "message": "我的电脑坏了，帮我报修"}],
+    "expect": {"intent": "ticket", "contains": ["工号"], "handoff": false}
+  },
+  {
+    "id": "status-by-id",
+    "desc": "按工单号查进度",
+    "turns": [{"session": "a", "message": "TK-20261210-001 现在什么进度？"}],
+    "expect": {"intent": "status", "contains": ["处理中", "陈工"], "handoff": false, "tool": "get_ticket"}
+  },
+  {
+    "id": "status-not-found",
+    "desc": "工单不存在时如实告知",
+    "turns": [{"session": "a", "message": "帮我查一下 TK-20261299-999"}],
+    "expect": {"intent": "status", "contains": ["未找到"], "handoff": false}
+  },
+  {
+    "id": "handoff-explicit",
+    "desc": "明确要求人工/投诉 → 立即转人工并生成人工单",
+    "turns": [{"session": "a", "message": "转人工，我要投诉"}],
+    "expect": {"intent": "handoff", "contains": ["人工", "HF-2026"], "handoff": true, "tool": "create_handoff"}
+  },
+  {
+    "id": "clarify-twice",
+    "desc": "连续两次没听懂 → 自动转人工",
+    "turns": [
+      {"session": "a", "message": "asdfghjkl"},
+      {"session": "a", "message": "？？？"}
+    ],
+    "expect": {"intent": "clarify", "contains": ["人工", "HF-2026"], "handoff": true}
+  },
+  {
+    "id": "kb-miss",
+    "desc": "知识库没命中 → 不编答案，转人工",
+    "turns": [{"session": "a", "message": "食堂今天午餐吃什么"}],
+    "expect": {"intent": "knowledge", "contains": ["人工", "知识库"], "handoff": true}
+  },
+  {
+    "id": "memory-cross-session",
+    "desc": "长期记忆：A 会话自报工号，B 会话直接查名下工单",
+    "turns": [
+      {"session": "a", "message": "我是 E1001"},
+      {"session": "b", "message": "帮我查一下我名下未完成的工单"}
+    ],
+    "expect": {"intent": "status", "contains": ["TK-20261210-001", "E1001"], "handoff": false}
+  },
+  {
+    "id": "multi-turn-ticket-then-status",
+    "desc": "多轮：先报障，再在同一会话查刚建的工单",
+    "turns": [
+      {"session": "a", "message": "E1004 的电脑开不了机了"},
+      {"session": "a", "message": "我刚刚报的工单进度怎么样了"}
+    ],
+    "expect": {"intent": "status", "contains": ["TK-2026", "E1004"], "handoff": false}
+  }
+]
